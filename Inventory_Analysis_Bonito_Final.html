@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bonito Inventory Analytics Executive Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        /* Custom scrollbar adjustments for cross-platform data scrolling elements */
+        .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold tracking-tight text-white">Bonito Inventory Analytics</h1>
+                <p class="text-xs text-slate-400 mt-0.5">Reporting Window: Apr 2025 – May 2026</p>
+            </div>
+            
+            <div class="bg-slate-800 p-1 rounded-xl flex w-full md:w-auto">
+                <button id="btn-tab-dashboard" onclick="toggleDashboardView('dashboard')" class="flex-1 md:flex-none text-center px-5 py-2 text-sm font-medium rounded-lg transition-all bg-slate-700 text-white shadow-sm">
+                    Dashboard Overview
+                </button>
+                <button id="btn-tab-actions" onclick="toggleDashboardView('actions')" class="flex-1 md:flex-none text-center px-5 py-2 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white">
+                    Action Plan (10 Focus Areas)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
+
+        <div id="view-dashboard" class="space-y-8">
+            
+            <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 md:gap-4">
+                <div class="bg-orange-50/50 p-4 rounded-xl border border-orange-100 flex flex-col justify-between shadow-sm">
+                    <p class="text-[10px] font-bold text-orange-700 uppercase tracking-wider">Dead Stock</p>
+                    <h3 class="text-2xl md:text-3xl font-extrabold text-orange-950 mt-1">6,838</h3>
+                    <p class="text-[11px] text-orange-800 mt-2 leading-tight">SKUs never used in any PKO</p>
+                </div>
+                <div class="bg-rose-50/60 p-4 rounded-xl border border-rose-100 flex flex-col justify-between shadow-sm">
+                    <p class="text-[10px] font-bold text-rose-700 uppercase tracking-wider">Dead Value</p>
+                    <h3 class="text-2xl md:text-3xl font-extrabold text-rose-950 mt-1">₹9.53 Cr</h3>
+                    <p class="text-[11px] text-rose-800 mt-2 leading-tight">Crores catalog value idle</p>
+                </div>
+                <div class="bg-amber-50/60 p-4 rounded-xl border border-amber-100 flex flex-col justify-between shadow-sm">
+                    <p class="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Old Dead (&gt;1 yr)</p>
+                    <h3 class="text-2xl md:text-3xl font-extrabold text-amber-950 mt-1">4,705</h3>
+                    <p class="text-[11px] text-amber-800 mt-2 leading-tight">69% of dead stock true delist candidates</p>
+                </div>
+                <div class="bg-yellow-50/50 p-4 rounded-xl border border-yellow-100 flex flex-col justify-between shadow-sm">
+                    <p class="text-[10px] font-bold text-yellow-800 uppercase tracking-wider">Slow Movers</p>
+                    <h3 class="text-2xl md:text-3xl font-extrabold text-yellow-950 mt-1">2,711</h3>
+                    <p class="text-[11px] text-yellow-800 mt-2 leading-tight">SKUs inside 1-5 projects only</p>
+                </div>
+                <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100 flex flex-col justify-between shadow-sm">
+                    <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Slow Revenue</p>
+                    <h3 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-1">₹8.96 Cr</h3>
+                    <p class="text-[11px] text-emerald-800 mt-2 leading-tight">Crores earned by slow movers</p>
+                </div>
+                <div class="bg-teal-50/50 p-4 rounded-xl border border-teal-100 flex flex-col justify-between shadow-sm">
+                    <p class="text-[10px] font-bold text-teal-700 uppercase tracking-wider">Discontinued</p>
+                    <h3 class="text-2xl md:text-3xl font-extrabold text-teal-950 mt-1">₹7.28 Cr</h3>
+                    <p class="text-[11px] text-teal-800 mt-2 leading-tight">Crores already billed; 725 legacy ERPs</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2 space-y-4">
+                    <h3 class="text-md font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                        <span class="inline-block w-2.5 h-2.5 bg-indigo-600 rounded-full"></span> Top 4 Core Strategic Findings
+                    </h3>
+                    <div class="grid grid-cols-1 gap-3">
+                        <div class="flex items-start gap-3 bg-slate-50 p-3 rounded-xl">
+                            <span class="bg-amber-700 text-white font-bold rounded-lg w-7 h-7 flex items-center justify-center text-sm shrink-0 shadow-sm">1</span>
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-800">69% of dead stock is over 1 year old</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">4,705 SKUs sitting unused 12+ months. 2,394 over 36 months → <span class="text-amber-700 font-semibold">Start here</span></p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 bg-slate-50 p-3 rounded-xl">
+                            <span class="bg-emerald-800 text-white font-bold rounded-lg w-7 h-7 flex items-center justify-center text-sm shrink-0 shadow-sm">2</span>
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-800">Studio holds 96% of total dead stock value</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">4,693 dead SKUs holding ₹9.14 Cr - Loose Furniture + Wall Arts lead → <span class="text-emerald-800 font-semibold">Biggest action area</span></p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 bg-slate-50 p-3 rounded-xl">
+                            <span class="bg-yellow-600 text-white font-bold rounded-lg w-7 h-7 flex items-center justify-center text-sm shrink-0 shadow-sm">3</span>
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-800">₹7.28 Cr "discontinued" already billed to customers</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">Mostly service line items (ODP, Electrical, WPC) billed against legacy codes → <span class="text-yellow-700 font-semibold">Catalog hygiene</span></p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3 bg-slate-50 p-3 rounded-xl">
+                            <span class="bg-slate-800 text-white font-bold rounded-lg w-7 h-7 flex items-center justify-center text-sm shrink-0 shadow-sm">4</span>
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-800">Slow movers earned ₹8.96 Cr</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">2,711 SKUs sold but inconsistently - under-promoted, not dead asset risk → <span class="text-slate-800 font-semibold">Training + sampling</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-slate-100 p-5 rounded-2xl flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-sm font-bold tracking-wider text-slate-400 uppercase mb-3">Glossary: What each metric means</h4>
+                        <dl class="space-y-3 text-xs divide-y divide-slate-800">
+                            <div class="pt-2"><dt class="font-bold text-orange-400">DEAD STOCK</dt><dd class="text-slate-300 mt-0.5">SKUs onboarded with ZERO usage in any PKO across Apr 2025 – May 2026.</dd></div>
+                            <div class="pt-2"><dt class="font-bold text-rose-400">DEAD VALUE</dt><dd class="text-slate-300 mt-0.5">Catalog selling value of dead SKUs (BNG SP or MUM SP). Not standard procurement cost.</dd></div>
+                            <div class="pt-2"><dt class="font-bold text-amber-400">OLD DEAD (&gt;1 yr)</dt><dd class="text-slate-300 mt-0.5">Dead SKUs that have been in Studio for over 12 months. Most actionable candidates for delisting.</dd></div>
+                            <div class="pt-2"><dt class="font-bold text-yellow-400">SLOW MOVERS</dt><dd class="text-slate-300 mt-0.5">SKUs used in only 1 to 5 PKO projects in the LAST 6 MONTHS. At serious risk of turning dead.</dd></div>
+                            <div class="pt-2"><dt class="font-bold text-teal-400">DISCONTINUED</dt><dd class="text-slate-300 mt-0.5">PKO sales billed against ERP codes no longer in Studio catalog. Mostly service line items already collected.</dd></div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 bg-slate-100 border-b border-slate-200">
+                    <h3 class="text-sm font-bold text-slate-800">Dead Stock + Slow Movers • per Main Sourcing Group</h3>
+                </div>
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse text-xs md:text-sm whitespace-nowrap">
+                        <thead>
+                            <tr class="bg-slate-900 text-slate-200 uppercase font-semibold text-[11px] tracking-wider border-b border-slate-200">
+                                <th class="p-3">Sourcing</th>
+                                <th class="p-3 text-right">Dead SKUs</th>
+                                <th class="p-3 text-right">Dead Value (₹Cr)</th>
+                                <th class="p-3 text-right">Slow SKUs</th>
+                                <th class="p-3 text-right">Slow Revenue (₹Cr)</th>
+                                <th class="p-3 text-right">Total Affected</th>
+                                <th class="p-3 text-center">Action priority</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 font-medium">
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="p-3 font-semibold text-slate-900">Studio</td>
+                                <td class="p-3 text-right text-rose-600 font-semibold">4,693</td>
+                                <td class="p-3 text-right text-slate-700">₹9.14</td>
+                                <td class="p-3 text-right text-amber-600">1,600</td>
+                                <td class="p-3 text-right text-emerald-600">₹5.56</td>
+                                <td class="p-3 text-right text-slate-900">6,293</td>
+                                <td class="p-3 text-center"><span class="bg-rose-50 text-rose-700 border border-rose-100 px-3 py-1 rounded-md font-bold text-[11px]">HIGH</span></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="p-3 font-semibold text-slate-900">Neo Modular</td>
+                                <td class="p-3 text-right text-rose-600 font-semibold">804</td>
+                                <td class="p-3 text-right text-slate-700">₹0.33</td>
+                                <td class="p-3 text-right text-amber-600">500</td>
+                                <td class="p-3 text-right text-emerald-600">₹1.70</td>
+                                <td class="p-3 text-right text-slate-900">1,304</td>
+                                <td class="p-3 text-center"><span class="bg-amber-50 text-amber-700 border border-amber-100 px-3 py-1 rounded-md font-bold text-[11px]">MEDIUM</span></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="p-3 font-semibold text-slate-900">Modular</td>
+                                <td class="p-3 text-right text-rose-600 font-semibold">947</td>
+                                <td class="p-3 text-right text-slate-700">₹0.05</td>
+                                <td class="p-3 text-right text-amber-600">494</td>
+                                <td class="p-3 text-right text-emerald-600">₹1.09</td>
+                                <td class="p-3 text-right text-slate-900">1,441</td>
+                                <td class="p-3 text-center"><span class="bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-md font-bold text-[11px]">LOW</span></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="p-3 font-semibold text-slate-900">Service</td>
+                                <td class="p-3 text-right text-rose-600 font-semibold">391</td>
+                                <td class="p-3 text-right text-slate-700">₹0.02</td>
+                                <td class="p-3 text-right text-amber-600">114</td>
+                                <td class="p-3 text-right text-emerald-600">₹0.61</td>
+                                <td class="p-3 text-right text-slate-900">505</td>
+                                <td class="p-3 text-center"><span class="bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-md font-bold text-[11px]">LOW</span></td>
+                            </tr>
+                            <tr class="bg-slate-900 text-white font-bold">
+                                <td class="p-3">Grand Total</td>
+                                <td class="p-3 text-right text-rose-300">6,838</td>
+                                <td class="p-3 text-right">₹9.53</td>
+                                <td class="p-3 text-right text-amber-300">2,711</td>
+                                <td class="p-3 text-right text-emerald-300">₹8.96</td>
+                                <td class="p-3 text-right">9,549</td>
+                                <td class="p-3 text-center">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 bg-slate-100 border-b border-slate-200 flex flex-col gap-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800">By Sub-Sourcing & Brand - with Age</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Value in Lakhs (₹L). Age = months since SKU creation.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 text-[10px] font-bold">
+                            <span class="px-2 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded">Red (24+ months) - True Delist</span>
+                            <span class="px-2 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded">Gold (12-24 months) - Review</span>
+                            <span class="px-2 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded">Green (&lt;12 months) - Incubation</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3 rounded-xl border border-slate-200 shadow-inner">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Filter Main Sourcing</label>
+                            <select id="filter-main" onchange="applyAnalysisFilters()" class="w-full text-xs font-medium border border-slate-300 rounded-lg p-2 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400">
+                                <option value="ALL">All Main Tracks</option>
+                                <option value="Studio">Studio</option>
+                                <option value="Modular">Modular</option>
+                                <option value="Neo Modular">Neo Modular</option>
+                                <option value="Service">Service</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Filter Sub-Sourcing Group</label>
+                            <select id="filter-sub" onchange="applyAnalysisFilters()" class="w-full text-xs font-medium border border-slate-300 rounded-lg p-2 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400">
+                                <option value="ALL">All Sub-Groups</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Filter Age Risk Profile</label>
+                            <select id="filter-age-group" onchange="applyAnalysisFilters()" class="w-full text-xs font-medium border border-slate-300 rounded-lg p-2 bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400">
+                                <option value="ALL">All Inventory Tiers</option>
+                                <option value="CRITICAL">Critical Dead (24+ Months)</option>
+                                <option value="WARNING">Review / Stagnant (12-24 Months)</option>
+                                <option value="NEW">Recent Catalog Additions (&lt;12 Months)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left border-collapse text-xs md:text-sm whitespace-nowrap">
+                        <thead>
+                            <tr class="bg-slate-800 text-slate-200 uppercase font-semibold text-[11px] tracking-wider border-b border-slate-200">
+                                <th class="p-3">Main</th>
+                                <th class="p-3">Sub-Sourcing</th>
+                                <th class="p-3">Brand</th>
+                                <th class="p-3 text-right">Total</th>
+                                <th class="p-3 text-right">Dead</th>
+                                <th class="p-3 text-right">Dead %</th>
+                                <th class="p-3 text-center">Avg Dead Age (months)</th>
+                                <th class="p-3 text-right">Dead Value (₹L)</th>
+                                <th class="p-3 text-right">Slow SKUs</th>
+                                <th class="p-3 text-right">Slow Revenue (₹L)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="age-table-body" class="divide-y divide-slate-100">
+                        </tbody>
+                        <tfoot id="age-table-foot" class="bg-slate-900 text-white font-bold border-t-2 border-slate-700">
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-actions" class="hidden space-y-6">
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <h2 class="text-lg font-bold text-slate-900">Brand-level actions & Operational Execution Directives</h2>
+                <p class="text-xs text-slate-500 mt-1">Age-based prioritization: SKUs &gt;24 months dead = strong delist, 12-24m = review with vendor, &lt;12m = give time.</p>
+            </div>
+
+            <div class="overflow-x-auto custom-scrollbar bg-white rounded-xl border border-slate-200 shadow-sm">
+                <table class="w-full text-left border-collapse text-xs md:text-sm">
+                    <thead>
+                        <tr class="bg-slate-900 text-slate-200 uppercase font-semibold text-[11px] tracking-wider border-b border-slate-200 whitespace-nowrap">
+                            <th class="p-3 text-center w-8">#</th>
+                            <th class="p-3 w-1/4">Main & Sub-Sourcing</th>
+                            <th class="p-3 w-1/4">Brands of focus</th>
+                            <th class="p-3 w-1/3">Action</th>
+                            <th class="p-3">Owner</th>
+                            <th class="p-3">Timeline</th>
+                            <th class="p-3 whitespace-nowrap">Priority</th>
+                        </tr>
+                    </thead>
+                    <tbody id="action-table-body" class="divide-y divide-slate-200 bg-white">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-slate-100 border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 mt-auto">
+        Report framework mirrored with metrics matching verbatim documentation from "Inventory_Analysis_Bonito_Final.xlsx".
+    </footer>
+
+    <script>
+        // Full Audited Spreadsheet Dataset mapping directly to image_7ebc24.jpg
+        const lifecycleAgeData = [
+            // MODULAR
+            { main: "Modular", sub: "Aluminium / Acrylic / Profile shutters", brand: "Spacewood", total: 112, dead: 32, pct: 29, age: 38, val: 2.23, slowSKU: 28, slowRev: 18.53 },
+            { main: "Modular", sub: "Aluminium / Acrylic / Profile shutters", brand: "Rehau", total: 25, dead: 5, pct: 20, age: 12, val: 0.01, slowSKU: 11, slowRev: 9.22 },
+            { main: "Modular", sub: "Aluminium / Acrylic / Profile shutters", brand: "Bonito PU", total: 3, dead: 0, pct: 0, age: 0, val: 0.00, slowSKU: 3, slowRev: 3.49 },
+            { main: "Modular", sub: "Membrane Shutters", brand: "Spacewood", total: 200, dead: 167, pct: 84, age: 3, val: 1.35, slowSKU: 20, slowRev: 12.64 },
+            { main: "Modular", sub: "Carpentry items", brand: "Bonito Carpentry", total: 83, dead: 48, pct: 58, age: 78, val: 0.54, slowSKU: 21, slowRev: 9.21 },
+            { main: "Modular", sub: "Edgebanding", brand: "Rehau", total: 971, dead: 510, pct: 52, age: 35, val: 0.37, slowSKU: 233, slowRev: 8.37 },
+            { main: "Modular", sub: "Edgebanding", brand: "E3", total: 125, dead: 87, pct: 70, age: 31, val: 0.05, slowSKU: 28, slowRev: 1.06 },
+            { main: "Modular", sub: "Edgebanding", brand: "Heritage", total: 12, dead: 9, pct: 75, age: 2, val: 0.01, slowSKU: 3, slowRev: 0.22 },
+            { main: "Modular", sub: "Misc Modular (Membrane Finish, Bed)", brand: "Spacewood", total: 21, dead: 3, pct: 14, age: 37, val: 0.01, slowSKU: 12, slowRev: 4.41 },
+            { main: "Modular", sub: "Misc Modular (Membrane Finish, Bed)", brand: "Modular Bed", total: 20, dead: 11, pct: 55, age: 44, val: 0.14, slowSKU: 7, slowRev: 16.10 },
+            { main: "Modular", sub: "Misc Modular (Membrane Finish, Bed)", brand: "Bonito Design Fee", total: 3, dead: 1, pct: 33, age: 50, val: 0.00, slowSKU: 1, slowRev: 0.54 },
+            { main: "Modular", sub: "PU Finish", brand: "Bonito PU", total: 54, dead: 45, pct: 83, age: 45, val: 0.04, slowSKU: 9, slowRev: 0.65 },
+            { main: "Modular", sub: "Laminates (all brands)", brand: "Stylam", total: 226, dead: 7, pct: 3, age: 30, val: 0.01, slowSKU: 45, slowRev: 15.44 },
+            { main: "Modular", sub: "Laminates (all brands)", brand: "GREENLAM", total: 40, dead: 3, pct: 8, age: 4, val: 0.00, slowSKU: 15, slowRev: 2.12 },
+            { main: "Modular", sub: "Laminates (all brands)", brand: "Royal Touche", total: 16, dead: 3, pct: 19, age: 32, val: 0.01, slowSKU: 2, slowRev: 0.75 },
+            { main: "Modular", sub: "Laminates (all brands)", brand: "Heritage", total: 10, dead: 2, pct: 20, age: 2, val: 0.00, slowSKU: 8, slowRev: 0.52 },
+            { main: "Modular", sub: "Laminates (all brands)", brand: "Century Laminates", total: 5, dead: 0, pct: 0, age: 0, val: 0.00, slowSKU: 0, slowRev: 0.00 },
+            
+            // NEO MODULAR
+            { main: "Neo Modular", sub: "Wardrobe Accessories", brand: "Kesseboehmer", total: 162, dead: 151, pct: 93, age: 23, val: 9.46, slowSKU: 11, slowRev: 2.88 },
+            { main: "Neo Modular", sub: "Wardrobe Accessories", brand: "Ebco", total: 56, dead: 39, pct: 70, age: 16, val: 1.79, slowSKU: 11, slowRev: 3.46 },
+            { main: "Neo Modular", sub: "Wardrobe Accessories", brand: "Hettich", total: 19, dead: 9, pct: 47, age: 28, val: 0.89, slowSKU: 9, slowRev: 2.05 },
+            { main: "Neo Modular", sub: "Wardrobe Accessories", brand: "Hafele", total: 6, dead: 0, pct: 0, age: 0, val: 0.00, slowSKU: 2, slowRev: 3.53 },
+            { main: "Neo Modular", sub: "Aluminium Profile Shutters & Partitions", brand: "Aristo", total: 162, dead: 113, pct: 70, age: 14, val: 5.32, slowSKU: 19, slowRev: 11.04 },
+            { main: "Neo Modular", sub: "Aluminium Profile Shutters & Partitions", brand: "Saint-Gobain", total: 100, dead: 65, pct: 65, age: 46, val: 2.53, slowSKU: 29, slowRev: 16.18 },
+            { main: "Neo Modular", sub: "Aluminium Profile Shutters & Partitions", brand: "Hettich", total: 61, dead: 11, pct: 18, age: 15, val: 0.15, slowSKU: 21, slowRev: 5.95 },
+            { main: "Neo Modular", sub: "Kitchen Accessories (all)", brand: "Ebco", total: 129, dead: 77, pct: 60, age: 25, val: 2.80, slowSKU: 20, slowRev: 7.98 },
+            { main: "Neo Modular", sub: "Kitchen Accessories (all)", brand: "Hettich", total: 98, dead: 29, pct: 30, age: 47, val: 3.20, slowSKU: 26, slowRev: 10.53 },
+            { main: "Neo Modular", sub: "Kitchen Accessories (all)", brand: "Indaux", total: 21, dead: 8, pct: 38, age: 7, val: 0.24, slowSKU: 9, slowRev: 2.00 },
+            { main: "Neo Modular", sub: "Kitchen Accessories (all)", brand: "Kesseboehmer", total: 18, dead: 7, pct: 39, age: 31, val: 1.61, slowSKU: 8, slowRev: 2.34 },
+            { main: "Neo Modular", sub: "Kitchen Accessories (all)", brand: "Hafele", total: 7, dead: 0, pct: 0, age: 0, val: 0.00, slowSKU: 3, slowRev: 5.87 },
+            { main: "Neo Modular", sub: "Handles (incl. Profile, GK, Sujin)", brand: "SUJIN", total: 65, dead: 17, pct: 26, age: 34, val: 0.04, slowSKU: 17, slowRev: 1.95 },
+            { main: "Neo Modular", sub: "Handles (incl. Profile, GK, Sujin)", brand: "Hafele", total: 57, dead: 52, pct: 91, age: 45, val: 1.67, slowSKU: 5, slowRev: 0.56 },
+            { main: "Neo Modular", sub: "Handles (incl. Profile, GK, Sujin)", brand: "Merino", total: 31, dead: 30, pct: 97, age: 49, val: 0.18, slowSKU: 0, slowRev: 0.00 },
+            { main: "Neo Modular", sub: "Handles (incl. Profile, GK, Sujin)", brand: "Ebco", total: 20, dead: 8, pct: 40, age: 54, val: 0.02, slowSKU: 2, slowRev: 0.04 },
+            { main: "Neo Modular", sub: "Hardware", brand: "Hettich", total: 61, dead: 28, pct: 46, age: 29, val: 1.48, slowSKU: 13, slowRev: 1.97 },
+            { main: "Neo Modular", sub: "Hardware", brand: "Ebco", total: 31, dead: 14, pct: 45, age: 42, val: 0.04, slowSKU: 2, slowRev: 0.15 },
+            { main: "Neo Modular", sub: "Hardware", brand: "Hafele", total: 12, dead: 9, pct: 75, age: 45, val: 0.15, slowSKU: 1, slowRev: 0.01 },
+            { main: "Neo Modular", sub: "Hardware", brand: "Indaux", total: 10, dead: 0, pct: 0, age: 0, val: 0.00, slowSKU: 1, slowRev: 0.00 },
+            { main: "Neo Modular", sub: "Hardware", brand: "Bonito Mirror", total: 7, dead: 7, pct: 100, age: 35, val: 0.01, slowSKU: 0, slowRev: 0.00 },
+
+            // STUDIO
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Invisible Bed", total: 144, dead: 132, pct: 92, age: 9, val: 155.21, slowSKU: 11, slowRev: 12.47 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Bonito Upholstered Bed", total: 108, dead: 76, pct: 70, age: 13, val: 43.37, slowSKU: 30, slowRev: 26.86 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Home By Shekhavati", total: 105, dead: 104, pct: 99, age: 2, val: 27.87, slowSKU: 1, slowRev: 0.33 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Bent Chair", total: 76, dead: 72, pct: 95, age: 34, val: 74.14, slowSKU: 4, slowRev: 3.81 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Bespoke", total: 71, dead: 69, pct: 97, age: 39, val: 32.90, slowSKU: 2, slowRev: 0.75 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Induast", total: 70, dead: 47, pct: 67, age: 14, val: 18.51, slowSKU: 21, slowRev: 10.52 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Aadeshwar", total: 67, dead: 37, pct: 55, age: 16, val: 17.46, slowSKU: 28, slowRev: 16.57 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Dunster", total: 58, dead: 43, pct: 74, age: 41, val: 17.15, slowSKU: 12, slowRev: 4.13 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Claymint", total: 45, dead: 37, pct: 82, age: 3, val: 20.47, slowSKU: 8, slowRev: 3.04 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Outer Space Studio", total: 36, dead: 32, pct: 89, age: 32, val: 14.41, slowSKU: 4, slowRev: 1.71 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Werfo", total: 26, dead: 26, pct: 100, age: 45, val: 7.31, slowSKU: 0, slowRev: 0.00 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "The Mandir Store", total: 21, dead: 18, pct: 86, age: 10, val: 7.13, slowSKU: 3, slowRev: 0.71 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Bonito Boutique", total: 13, dead: 1, pct: 7, age: 45, val: 0.01, slowSKU: 11, slowRev: 7.14 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Muun Home", total: 8, dead: 8, pct: 100, age: 1, val: 3.29, slowSKU: 0, slowRev: 0.00 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "HomeTown", total: 7, dead: 4, pct: 57, age: 32, val: 1.00, slowSKU: 3, slowRev: 0.88 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Solsu", total: 6, dead: 3, pct: 50, age: 14, val: 1.45, slowSKU: 3, slowRev: 2.54 },
+            { main: "Studio", sub: "Wall Arts", brand: "CHHATRA CREATIONS", total: 1471, dead: 1462, pct: 99, age: 13, val: 241.96, slowSKU: 8, slowRev: 2.07 },
+            { main: "Studio", sub: "Appliances", brand: "Futura", total: 123, dead: 104, pct: 85, age: 45, val: 14.75, slowSKU: 19, slowRev: 2.53 },
+            { main: "Studio", sub: "Appliances", brand: "Kaff", total: 90, dead: 48, pct: 53, age: 30, val: 14.43, slowSKU: 39, slowRev: 20.26 },
+            { main: "Studio", sub: "Appliances", brand: "Franke", total: 69, dead: 68, pct: 99, age: 50, val: 10.65, slowSKU: 1, slowRev: 0.22 },
+            { main: "Studio", sub: "Appliances", brand: "Hafele", total: 47, dead: 36, pct: 77, age: 22, val: 18.36, slowSKU: 11, slowRev: 7.10 },
+            { main: "Studio", sub: "Appliances", brand: "Faber", total: 19, dead: 11, pct: 58, age: 14, val: 1.90, slowSKU: 7, slowRev: 2.27 },
+            { main: "Studio", sub: "Appliances", brand: "NGC", total: 18, dead: 18, pct: 100, age: 25, val: 5.11, slowSKU: 0, slowRev: 0.00 },
+            { main: "Studio", sub: "Wallpaper", brand: "Lite n Colors", total: 590, dead: 406, pct: 69, age: 36, val: 3.42, slowSKU: 157, slowRev: 43.98 },
+            { main: "Studio", sub: "Wallpaper", brand: "Excel", total: 484, dead: 439, pct: 91, age: 5, val: 33.36, slowSKU: 45, slowRev: 6.71 },
+            { main: "Studio", sub: "Wallpaper", brand: "Marshalls", total: 132, dead: 119, pct: 90, age: 47, val: 9.11, slowSKU: 13, slowRev: 28.21 },
+            { main: "Studio", sub: "Quartz / Granite", brand: "AGL", total: 86, dead: 59, pct: 69, age: 36, val: 14.88, slowSKU: 26, slowRev: 29.86 },
+            { main: "Studio", sub: "Quartz / Granite", brand: "Kalinga Stone", total: 40, dead: 30, pct: 75, age: 51, val: 8.97, slowSKU: 10, slowRev: 14.18 },
+            { main: "Studio", sub: "Quartz / Granite", brand: "Bonito Granite", total: 24, dead: 5, pct: 21, age: 48, val: 0.01, slowSKU: 14, slowRev: 7.95 },
+            { main: "Studio", sub: "Quartz / Granite", brand: "Hafele", total: 24, dead: 13, pct: 54, age: 19, val: 8.88, slowSKU: 10, slowRev: 17.82 },
+            { main: "Studio", sub: "Quartz / Granite", brand: "Caesar Stones", total: 15, dead: 10, pct: 67, age: 29, val: 9.71, slowSKU: 4, slowRev: 4.51 },
+            { main: "Studio", sub: "Lights", brand: "Emporio", total: 144, dead: 130, pct: 90, age: 43, val: 19.55, slowSKU: 14, slowRev: 2.33 },
+            { main: "Studio", sub: "Lights", brand: "Pasolite", total: 119, dead: 80, pct: 67, age: 50, val: 1.09, slowSKU: 17, slowRev: 1.28 },
+            { main: "Studio", sub: "Lights", brand: "Oorja Lights", total: 102, dead: 83, pct: 81, age: 33, val: 15.42, slowSKU: 4, slowRev: 0.25 },
+            { main: "Studio", sub: "Lights", brand: "Wipro", total: 97, dead: 86, pct: 88, age: 50, val: 0.81, slowSKU: 8, slowRev: 0.56 },
+            { main: "Studio", sub: "Lights", brand: "Philips", total: 90, dead: 68, pct: 75, age: 51, val: 1.67, slowSKU: 20, slowRev: 3.22 },
+            { main: "Studio", sub: "Lights", brand: "Flair Glass World", total: 54, dead: 30, pct: 56, age: 38, val: 2.27, slowSKU: 23, slowRev: 3.70 },
+
+            // SERVICE
+            { main: "Service", sub: "Beading", brand: "Bonito Solid Wooden Beading", total: 100, dead: 43, pct: 43, age: 36, val: 0.81, slowSKU: 37, slowRev: 17.21 },
+            { main: "Service", sub: "Beading", brand: "Bonito MDF Beading", total: 53, dead: 17, pct: 32, age: 38, val: 0.44, slowSKU: 17, slowRev: 3.78 },
+            { main: "Service", sub: "Beading", brand: "Europratik", total: 28, dead: 0, pct: 0, age: 0, val: 0.00, slowSKU: 2, slowRev: 0.54 },
+            { main: "Service", sub: "Cleaning", brand: "Bonito Cleaning", total: 50, dead: 7, pct: 14, age: 36, val: 1.23, slowSKU: 13, slowRev: 6.61 },
+            { main: "Service", sub: "Paints", brand: "Asian Paints", total: 400, dead: 349, pct: 87, age: 40, val: 0.47, slowSKU: 35, slowRev: 20.13 },
+            { main: "Service", sub: "Paints", brand: "Berger", total: 18, dead: 18, pct: 100, age: 39, val: 0.01, slowSKU: 0, slowRev: 0.00 },
+            { main: "Service", sub: "Other Services (small categories)", brand: "Bonito Carpentry", total: 6, dead: 3, pct: 50, age: 51, val: 0.14, slowSKU: 2, slowRev: 1.81 },
+            { main: "Service", sub: "Other Services (small categories)", brand: "Bonito Installation", total: 5, dead: 1, pct: 20, age: 3, val: 0.10, slowSKU: 1, slowRev: 0.04 },
+            { main: "Service", sub: "Other Services (small categories)", brand: "Bonito Decorative Door", total: 2, dead: 0, pct: 0, age: 0, val: 0.00, slowSKU: 2, slowRev: 0.58 },
+            { main: "Service", sub: "Civil Works", brand: "Bonito Civil", total: 51, dead: 10, pct: 20, age: 34, val: 0.03, slowSKU: 18, slowRev: 4.82 },
+            { main: "Service", sub: "Civil Works", brand: "Bonito False Ceiling", total: 9, dead: 1, pct: 11, age: 1, val: 0.00, slowSKU: 1, slowRev: 0.08 },
+            { main: "Service", sub: "Civil Works", brand: "Bonito Cornice", total: 6, dead: 1, pct: 17, age: 66, val: 0.00, slowSKU: 1, slowRev: 0.33 },
+            { main: "Service", sub: "Electrical", brand: "Bonito Electrical", total: 53, dead: 1, pct: 2, age: 6, val: 0.00, slowSKU: 7, slowRev: 0.19 }
+        ];
+
+        const actionPlanList = [
+            { id: 1, target: "Studio • Loose Furniture", focus: "Invisible Bed (132 dead, avg 21m old), Bent Chair (72 dead, 39m), Bespoke (69 dead, 35m), Home By Shekhavati (104/105 dead, 30m), Werfo (26/26 dead, 32m)", blueprint: "Vendor-by-vendor based on age: (a) Werfo & Home By Shekhavati - 100%/99% dead AND 30+ months - propose vendor consignment return or hard delist; (b) Bent Chair & Bespoke - 35-39m old, still in catalog, designer spotlight + final 60-day window before delist; (c) Invisible Bed - 21m old, higher value, push promotion first.", owner: "iLab + Sourcing", timeline: "", priority: "HIGH" },
+            { id: 2, target: "Studio • Wall Arts", focus: "Bonito (single brand, all 1,470 SKUs)", blueprint: "1,462 of 1,470 dead. Wall Arts as a Sourcing has been Bonito-built. Most over 18 months old with zero PKO usage. Action: identify ~100 working SKUs, archive the rest. Re-onboarding via designer requests only.", owner: "iLab + CDO call", timeline: "", priority: "HIGH" },
+            { id: 3, target: "Studio • Appliances", focus: "Hafele, Faber, Kaff and others (mixed vendor catalog)", blueprint: "283 dead of 366 (77%), avg 18 months old. Vendor pricing review. Push Hob+Chimney+Sink combo. Use combo to test demand before delisting individual SKUs.", owner: "Sourcing team", timeline: "", priority: "HIGH" },
+            { id: 4, target: "Studio • Wallpaper, Lights, Quartz/Granite", focus: "Multi-vendor across each sub-cat (see Page 2 for brand split)", blueprint: "1,604 dead SKUs combined, ₹129L value. Most over 24 months old. Common pattern: catalog bloat with long-tail brands. Trim each to top 30 by past PKO usage. Designer training on remaining brands.", owner: "iLab + Sales", timeline: "", priority: "MEDIUM" },
+            { id: 5, text: "" , target: "Neo Modular • Wardrobe Accessories", focus: "Ebco (top vendor), Hettich, Kesseboehmer", blueprint: "199 of 246 dead (81%), avg 19 months old. Structured vendor conversation with top 3 vendors: (a) which SKUs never project-fitted; (b) MOQ flexibility; (c) consolidation candidates; (d) pricing review.", owner: "Sourcing team", timeline: "", priority: "HIGH" },
+            { id: 6, target: "Neo Modular • Aluminium Shutters & Partitions", focus: "Aristo, Saint-Gobain, Imported Glass", blueprint: "189 dead of 323 (59%). Aristo shutters and Saint-Gobain glass have catalog-vs-usage gap. Push high-margin profile shutters in combo with Modular kitchens. Delist slow-moving individual SKUs.", owner: "Sourcing + Sales", timeline: "", priority: "MEDIUM" },
+            { id: 7, target: "Neo Modular • Kitchen Accessories & Handles", focus: "Ebco, Hettich, Kesseboehmer (accessories); Sujin, GK, Profile Handles", blueprint: "228 dead across both sub-cats. Designer awareness on premium handles + accessory upselling. Reduce active SKU count from 449 to curated ~200 across 3 vendors.", owner: "iLab + Sales", timeline: "", priority: "MEDIUM" },
+            { id: 8, target: "Service • Paints", focus: "Asian Paints + others", blueprint: "367 of 418 dead (88%). Customer-choice catalog mismatch. Vendor conversation: which shade families are actually being requested. Reduce catalog from 418 to ~50 most-requested.", owner: "Sourcing team", timeline: "", priority: "MEDIUM" },
+            { id: 9, target: "Service • Beading", focus: "MDF, Solid Wooden, Charcoal", blueprint: "60 of 179 dead. Wooden Beading slow but used. Designer training on Beading specs. Confirm Bonito Legs tagging.", owner: "Sourcing + iLab", timeline: "", priority: "MEDIUM" },
+            { id: 10, target: "Nonfolder (vendor consignment) split", focus: "All Laminates first, then expand", blueprint: "Need to review this", owner: "Sourcing + ilab", timeline: "", priority: "HIGH" }
+        ];
+
+        // Cascade Dynamic List generation for Sub-sourcing elements
+        function populateSubSourcingDropdown() {
+            const mainSelection = document.getElementById('filter-main').value;
+            const subDropdown = document.getElementById('filter-sub');
+            
+            const subCategories = new Set();
+            lifecycleAgeData.forEach(row => {
+                if (mainSelection === 'ALL' || row.main === mainSelection) {
+                    subCategories.add(row.sub);
+                }
+            });
+
+            subDropdown.innerHTML = '<option value="ALL">All Sub-Groups</option>';
+            subCategories.forEach(sub => {
+                subDropdown.innerHTML += `<option value="${sub}">${sub}</option>`;
+            });
+        }
+
+        // Table Render engine
+        function renderAnalysisTable(filteredData) {
+            const ageBody = document.getElementById('age-table-body');
+            const ageFoot = document.getElementById('age-table-foot');
+            ageBody.innerHTML = '';
+            ageFoot.innerHTML = '';
+            
+            if (filteredData.length === 0) {
+                ageBody.innerHTML = `<tr><td colspan="10" class="p-8 text-center text-xs text-slate-400 font-medium bg-slate-50">No rows match the selected filters.</td></tr>`;
+                return;
+            }
+
+            let totalSKUs = 0;
+            let deadSKUs = 0;
+            let totalDeadValue = 0;
+            let totalSlowSKUs = 0;
+            let totalSlowRevenue = 0;
+            let ageWeightedSum = 0;
+
+            filteredData.forEach(row => {
+                totalSKUs += row.total;
+                deadSKUs += row.dead;
+                totalDeadValue += row.val;
+                totalSlowSKUs += row.slowSKU;
+                totalSlowRevenue += row.slowRev;
+                ageWeightedSum += (row.age * row.dead);
+
+                let ageBadgeStyle = "text-slate-600 font-medium";
+                if (row.age >= 24) ageBadgeStyle = "text-rose-600 font-bold bg-rose-50 px-1.5 py-0.5 rounded";
+                else if (row.age >= 12) ageBadgeStyle = "text-amber-700 font-semibold bg-amber-50 px-1.5 py-0.5 rounded";
+                else if (row.age > 0) ageBadgeStyle = "text-emerald-700 font-medium bg-emerald-50 px-1.5 py-0.5 rounded";
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/70 border-b border-slate-100 font-medium text-slate-700";
+                tr.innerHTML = `
+                    <td class="p-3 text-slate-400 text-xs">${row.main}</td>
+                    <td class="p-3 max-w-xs truncate font-semibold text-slate-900" title="${row.sub}">${row.sub}</td>
+                    <td class="p-3 text-slate-600">${row.brand}</td>
+                    <td class="p-3 text-right text-slate-500">${row.total.toLocaleString()}</td>
+                    <td class="p-3 text-right text-slate-600">${row.dead.toLocaleString()}</td>
+                    <td class="p-3 text-right font-bold ${row.pct >= 70 ? 'text-rose-600':'text-slate-700'}">${row.pct}%</td>
+                    <td class="p-3 text-center ${ageBadgeStyle}">${row.age === 0 ? '-' : row.age}</td>
+                    <td class="p-3 text-right font-semibold text-slate-900">₹${row.val.toFixed(2)}L</td>
+                    <td class="p-3 text-right text-amber-600">${row.slowSKU.toLocaleString()}</td>
+                    <td class="p-3 text-right text-emerald-600 font-semibold">₹${row.slowRev.toFixed(2)}L</td>
+                `;
+                ageBody.appendChild(tr);
+            });
+
+            const dynamicDeadPct = totalSKUs > 0 ? ((deadSKUs / totalSKUs) * 100).toFixed(0) : "0";
+            const dynamicAvgAge = deadSKUs > 0 ? (ageWeightedSum / deadSKUs).toFixed(0) : 0;
+
+            const tfootRow = document.createElement('tr');
+            tfootRow.className = "bg-slate-900 text-white font-bold text-xs md:text-sm";
+            tfootRow.innerHTML = `
+                <td class="p-3">Total</td>
+                <td class="p-3 text-slate-400 font-normal text-xs" colspan="2">Filtered Aggregation</td>
+                <td class="p-3 text-right">${totalSKUs.toLocaleString()}</td>
+                <td class="p-3 text-right text-rose-300">${deadSKUs.toLocaleString()}</td>
+                <td class="p-3 text-right text-rose-400">${dynamicDeadPct}%</td>
+                <td class="p-3 text-center text-amber-300">${dynamicAvgAge} m</td>
+                <td class="p-3 text-right text-emerald-300">₹${totalDeadValue.toFixed(2)}L</td>
+                <td class="p-3 text-right text-amber-300">${totalSlowSKUs.toLocaleString()}</td>
+                <td class="p-3 text-right text-emerald-400">₹${totalSlowRevenue.toFixed(2)}L</td>
+            `;
+            ageFoot.appendChild(tfootRow);
+        }
+
+        // FIXED: Strict Intersection Filtering Method
+        function applyAnalysisFilters() {
+            const selectedMain = document.getElementById('filter-main').value;
+            const selectedAgeTier = document.getElementById('filter-age-group').value;
+
+            // Handle sub dropdown dynamic cascade update on primary tracking change
+            const eventSource = window.event ? window.event.target.id : '';
+            if (eventSource === 'filter-main') {
+                populateSubSourcingDropdown();
+            }
+
+            const activeSubSelection = document.getElementById('filter-sub').value;
+
+            // Strict intersection filtering (using standard AND operators)
+            const workingFilteredSet = lifecycleAgeData.filter(row => {
+                // 1. Primary Filter Match
+                if (selectedMain !== 'ALL' && row.main !== selectedMain) return false;
+                
+                // 2. Secondary Filter Match
+                if (activeSubSelection !== 'ALL' && row.sub !== activeSubSelection) return false;
+                
+                // 3. Matrix Age Risk Profile Match
+                if (selectedAgeTier === 'CRITICAL' && row.age < 24) return false;
+                if (selectedAgeTier === 'WARNING' && (row.age < 12 || row.age >= 24)) return false;
+                if (selectedAgeTier === 'NEW' && (row.age >= 12 || row.age === 0)) return false;
+                
+                return true;
+            });
+
+            renderAnalysisTable(workingFilteredSet);
+        }
+
+        function initializeTables() {
+            populateSubSourcingDropdown();
+            renderAnalysisTable(lifecycleAgeData);
+
+            // Populate Action Cards Layout
+            const actionBody = document.getElementById('action-table-body');
+            actionBody.innerHTML = '';
+
+            actionPlanList.forEach(item => {
+                const badgeColor = item.priority === "HIGH" ? "bg-rose-50 text-rose-700 border border-rose-100 font-extrabold" : "bg-amber-50 text-amber-700 border border-amber-100 font-bold";
+                const row = document.createElement('tr');
+                row.className = "hover:bg-slate-50/50 align-top";
+                row.innerHTML = `
+                    <td class="p-3 text-center font-bold text-slate-400 bg-slate-50/50 border-r border-slate-100">${item.id}</td>
+                    <td class="p-3 font-bold text-slate-900"><div class="min-w-[120px]">${item.target}</div></td>
+                    <td class="p-3 text-xs text-slate-600 font-medium"><div class="min-w-[150px] leading-relaxed">${item.focus}</div></td>
+                    <td class="p-3 text-xs text-slate-700 leading-relaxed"><div class="min-w-[200px] bg-slate-50 p-2.5 rounded-lg border border-slate-100">${item.blueprint}</div></td>
+                    <td class="p-3 text-xs font-semibold text-slate-600 whitespace-nowrap">${item.owner}</td>
+                    <td class="p-3 text-xs text-slate-400 font-medium">${item.timeline}</td>
+                    <td class="p-3 text-center"><span class="inline-block px-3 py-1 rounded text-[11px] tracking-wider ${badgeColor}">${item.priority}</span></td>
+                `;
+                actionBody.appendChild(row);
+            });
+        }
+
+        function toggleDashboardView(target) {
+            const dashboardSection = document.getElementById('view-dashboard');
+            const actionSection = document.getElementById('view-actions');
+            const btnDash = document.getElementById('btn-tab-dashboard');
+            const btnActions = document.getElementById('btn-tab-actions');
+
+            if(target === 'dashboard') {
+                dashboardSection.classList.remove('hidden');
+                actionSection.classList.add('hidden');
+                btnDash.className = "flex-1 md:flex-none text-center px-5 py-2 text-sm font-medium rounded-lg transition-all bg-slate-700 text-white shadow-sm";
+                btnActions.className = "flex-1 md:flex-none text-center px-5 py-2 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white";
+            } else {
+                dashboardSection.classList.add('hidden');
+                actionSection.classList.remove('hidden');
+                btnActions.className = "flex-1 md:flex-none text-center px-5 py-2 text-sm font-medium rounded-lg transition-all bg-slate-700 text-white shadow-sm";
+                btnDash.className = "flex-1 md:flex-none text-center px-5 py-2 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white";
+            }
+        }
+
+        window.onload = initializeTables;
+    </script>
+</body>
+</html>

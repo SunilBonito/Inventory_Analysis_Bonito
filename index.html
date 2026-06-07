@@ -10,6 +10,88 @@
         .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        /* KPI glossary tooltip (mobile: inline expand; desktop: none needed) */
+        .kpi-gloss { display: none; }
+        .kpi-gloss.open { display: block; }
+        .kpi-info-btn {
+            display: none;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            line-height: 1;
+        }
+
+        /* Mobile card layout for analysis table */
+        .mobile-card-row { display: none; }
+
+        @media (max-width: 767px) {
+            /* Show info buttons on KPI cards */
+            .kpi-info-btn { display: inline-flex; }
+
+            /* Desktop glossary panel hidden on mobile */
+            .desktop-glossary { display: none !important; }
+
+            /* Hide desktop analysis table rows, show mobile cards */
+            #age-table-body tr.desktop-row { display: none; }
+            .mobile-card-row { display: block; }
+
+            /* Action plan: hide table, show cards */
+            #action-table-body tr.desktop-row { display: none; }
+            .action-mobile-card { display: block; }
+
+            /* Smaller header on mobile */
+            header h1 { font-size: 1rem !important; }
+            header .tab-bar { font-size: 0.7rem !important; }
+
+            /* Tighten main padding */
+            main { padding: 0.75rem !important; gap: 1rem; }
+            .space-y-8 > * + * { margin-top: 1rem !important; }
+            .space-y-6 > * + * { margin-top: 0.75rem !important; }
+
+            /* KPI grid: 2 cols on mobile */
+            .kpi-grid { grid-template-columns: repeat(2, 1fr) !important; }
+
+            /* Sticky first col in sourcing table */
+            .sourcing-table td:first-child,
+            .sourcing-table th:first-child {
+                position: sticky;
+                left: 0;
+                background: inherit;
+                z-index: 1;
+            }
+        }
+
+        /* Mobile action cards */
+        .action-mobile-card {
+            display: none;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 0.875rem;
+            margin-bottom: 0.625rem;
+        }
+
+        /* Mobile analysis cards */
+        .analysis-mobile-card {
+            display: none;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        @media (max-width: 767px) {
+            .analysis-mobile-card { display: block; }
+            .action-mobile-card { display: block; }
+        }
+
+        /* Smooth expand for KPI gloss */
+        .kpi-gloss {
+            transition: all 0.2s ease;
+            overflow: hidden;
+        }
     </style>
 </head>
 <body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
@@ -36,36 +118,90 @@
 
         <div id="view-dashboard" class="space-y-8">
             
-            <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 md:gap-4">
+            <div class="kpi-grid grid grid-cols-2 lg:grid-cols-6 gap-3 md:gap-4">
+                <!-- DEAD STOCK -->
                 <div class="bg-orange-50/50 p-4 rounded-xl border border-orange-100 flex flex-col justify-between shadow-sm">
-                    <p class="text-[10px] font-bold text-orange-700 uppercase tracking-wider">Dead Stock</p>
+                    <div class="flex items-center justify-between gap-1">
+                        <p class="text-[10px] font-bold text-orange-700 uppercase tracking-wider">Dead Stock</p>
+                        <button class="kpi-info-btn text-orange-400 hover:text-orange-600" onclick="toggleKpiGloss(this)" aria-label="What is Dead Stock?">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </button>
+                    </div>
                     <h3 class="text-2xl md:text-3xl font-extrabold text-orange-950 mt-1">6,838</h3>
                     <p class="text-[11px] text-orange-800 mt-2 leading-tight">SKUs never used in any PKO</p>
+                    <div class="kpi-gloss mt-2 text-[11px] text-orange-900 bg-orange-100/70 rounded-lg px-2 py-1.5 leading-snug border border-orange-200">
+                        SKUs onboarded with ZERO usage in any PKO across Apr 2025 – May 2026.
+                    </div>
                 </div>
+                <!-- DEAD VALUE -->
                 <div class="bg-rose-50/60 p-4 rounded-xl border border-rose-100 flex flex-col justify-between shadow-sm">
-                    <p class="text-[10px] font-bold text-rose-700 uppercase tracking-wider">Dead Value</p>
+                    <div class="flex items-center justify-between gap-1">
+                        <p class="text-[10px] font-bold text-rose-700 uppercase tracking-wider">Dead Value</p>
+                        <button class="kpi-info-btn text-rose-400 hover:text-rose-600" onclick="toggleKpiGloss(this)" aria-label="What is Dead Value?">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </button>
+                    </div>
                     <h3 class="text-2xl md:text-3xl font-extrabold text-rose-950 mt-1">₹9.53 Cr</h3>
                     <p class="text-[11px] text-rose-800 mt-2 leading-tight">Crores catalog value idle</p>
+                    <div class="kpi-gloss mt-2 text-[11px] text-rose-900 bg-rose-100/70 rounded-lg px-2 py-1.5 leading-snug border border-rose-200">
+                        Catalog selling value of dead SKUs (BNG SP or MUM SP). Not standard procurement cost.
+                    </div>
                 </div>
+                <!-- OLD DEAD -->
                 <div class="bg-amber-50/60 p-4 rounded-xl border border-amber-100 flex flex-col justify-between shadow-sm">
-                    <p class="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Old Dead (&gt;1 yr)</p>
+                    <div class="flex items-center justify-between gap-1">
+                        <p class="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Old Dead (&gt;1 yr)</p>
+                        <button class="kpi-info-btn text-amber-400 hover:text-amber-600" onclick="toggleKpiGloss(this)" aria-label="What is Old Dead?">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </button>
+                    </div>
                     <h3 class="text-2xl md:text-3xl font-extrabold text-amber-950 mt-1">4,705</h3>
                     <p class="text-[11px] text-amber-800 mt-2 leading-tight">69% of dead stock true delist candidates</p>
+                    <div class="kpi-gloss mt-2 text-[11px] text-amber-900 bg-amber-100/70 rounded-lg px-2 py-1.5 leading-snug border border-amber-200">
+                        Dead SKUs in Studio for over 12 months. Most actionable candidates for delisting.
+                    </div>
                 </div>
+                <!-- SLOW MOVERS -->
                 <div class="bg-yellow-50/50 p-4 rounded-xl border border-yellow-100 flex flex-col justify-between shadow-sm">
-                    <p class="text-[10px] font-bold text-yellow-800 uppercase tracking-wider">Slow Movers</p>
+                    <div class="flex items-center justify-between gap-1">
+                        <p class="text-[10px] font-bold text-yellow-800 uppercase tracking-wider">Slow Movers</p>
+                        <button class="kpi-info-btn text-yellow-500 hover:text-yellow-700" onclick="toggleKpiGloss(this)" aria-label="What are Slow Movers?">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </button>
+                    </div>
                     <h3 class="text-2xl md:text-3xl font-extrabold text-yellow-950 mt-1">2,711</h3>
                     <p class="text-[11px] text-yellow-800 mt-2 leading-tight">SKUs inside 1-5 projects only</p>
+                    <div class="kpi-gloss mt-2 text-[11px] text-yellow-900 bg-yellow-100/70 rounded-lg px-2 py-1.5 leading-snug border border-yellow-200">
+                        SKUs used in only 1–5 PKO projects in the last 6 months. At serious risk of turning dead.
+                    </div>
                 </div>
+                <!-- SLOW REVENUE -->
                 <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100 flex flex-col justify-between shadow-sm">
-                    <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Slow Revenue</p>
+                    <div class="flex items-center justify-between gap-1">
+                        <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Slow Revenue</p>
+                        <button class="kpi-info-btn text-emerald-400 hover:text-emerald-600" onclick="toggleKpiGloss(this)" aria-label="What is Slow Revenue?">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </button>
+                    </div>
                     <h3 class="text-2xl md:text-3xl font-extrabold text-emerald-950 mt-1">₹8.96 Cr</h3>
                     <p class="text-[11px] text-emerald-800 mt-2 leading-tight">Crores earned by slow movers</p>
+                    <div class="kpi-gloss mt-2 text-[11px] text-emerald-900 bg-emerald-100/70 rounded-lg px-2 py-1.5 leading-snug border border-emerald-200">
+                        Total revenue generated by slow-moving SKUs. These are not dead — they're under-promoted.
+                    </div>
                 </div>
+                <!-- DISCONTINUED -->
                 <div class="bg-teal-50/50 p-4 rounded-xl border border-teal-100 flex flex-col justify-between shadow-sm">
-                    <p class="text-[10px] font-bold text-teal-700 uppercase tracking-wider">Discontinued</p>
+                    <div class="flex items-center justify-between gap-1">
+                        <p class="text-[10px] font-bold text-teal-700 uppercase tracking-wider">Discontinued</p>
+                        <button class="kpi-info-btn text-teal-400 hover:text-teal-600" onclick="toggleKpiGloss(this)" aria-label="What is Discontinued?">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </button>
+                    </div>
                     <h3 class="text-2xl md:text-3xl font-extrabold text-teal-950 mt-1">₹7.28 Cr</h3>
                     <p class="text-[11px] text-teal-800 mt-2 leading-tight">Crores already billed; 725 legacy ERPs</p>
+                    <div class="kpi-gloss mt-2 text-[11px] text-teal-900 bg-teal-100/70 rounded-lg px-2 py-1.5 leading-snug border border-teal-200">
+                        PKO sales billed against ERP codes no longer in Studio catalog. Mostly service line items already collected.
+                    </div>
                 </div>
             </div>
 
@@ -106,7 +242,7 @@
                     </div>
                 </div>
 
-                <div class="bg-slate-900 text-slate-100 p-5 rounded-2xl flex flex-col justify-between">
+                <div class="desktop-glossary bg-slate-900 text-slate-100 p-5 rounded-2xl flex flex-col justify-between">
                     <div>
                         <h4 class="text-sm font-bold tracking-wider text-slate-400 uppercase mb-3">Glossary: What each metric means</h4>
                         <dl class="space-y-3 text-xs divide-y divide-slate-800">
@@ -125,7 +261,7 @@
                     <h3 class="text-sm font-bold text-slate-800">Dead Stock + Slow Movers • per Main Sourcing Group</h3>
                 </div>
                 <div class="overflow-x-auto custom-scrollbar">
-                    <table class="w-full text-left border-collapse text-xs md:text-sm whitespace-nowrap">
+                    <table class="sourcing-table w-full text-left border-collapse text-xs md:text-sm whitespace-nowrap">
                         <thead>
                             <tr class="bg-slate-900 text-slate-200 uppercase font-semibold text-[11px] tracking-wider border-b border-slate-200">
                                 <th class="p-3">Sourcing</th>
@@ -231,7 +367,7 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto custom-scrollbar">
+                <div class="hidden md:block overflow-x-auto custom-scrollbar">
                     <table class="w-full text-left border-collapse text-xs md:text-sm whitespace-nowrap">
                         <thead>
                             <tr class="bg-slate-800 text-slate-200 uppercase font-semibold text-[11px] tracking-wider border-b border-slate-200">
@@ -253,6 +389,8 @@
                         </tfoot>
                     </table>
                 </div>
+                <!-- Mobile cards container (hidden on desktop via CSS) -->
+                <div id="age-mobile-cards" class="p-3 space-y-2 md:hidden"></div>
             </div>
         </div>
 
@@ -262,7 +400,8 @@
                 <p class="text-xs text-slate-500 mt-1">Age-based prioritization: SKUs &gt;24 months dead = strong delist, 12-24m = review with vendor, &lt;12m = give time.</p>
             </div>
 
-            <div class="overflow-x-auto custom-scrollbar bg-white rounded-xl border border-slate-200 shadow-sm">
+            <!-- Desktop action table -->
+            <div class="hidden md:block overflow-x-auto custom-scrollbar bg-white rounded-xl border border-slate-200 shadow-sm">
                 <table class="w-full text-left border-collapse text-xs md:text-sm">
                     <thead>
                         <tr class="bg-slate-900 text-slate-200 uppercase font-semibold text-[11px] tracking-wider border-b border-slate-200 whitespace-nowrap">
@@ -276,9 +415,11 @@
                         </tr>
                     </thead>
                     <tbody id="action-table-body" class="divide-y divide-slate-200 bg-white">
-                        </tbody>
+                    </tbody>
                 </table>
             </div>
+            <!-- Mobile action cards -->
+            <div id="action-mobile-cards" class="md:hidden space-y-3"></div>
         </div>
 
     </main>
@@ -294,9 +435,9 @@
             { main: "Modular", sub: "Aluminium / Acrylic / Profile shutters", brand: "Spacewood", total: 112, dead: 32, pct: 29, age: 38, val: 2.23, slowSKU: 28, slowRev: 18.53 },
             { main: "Modular", sub: "Aluminium / Acrylic / Profile shutters", brand: "Rehau", total: 25, dead: 5, pct: 20, age: 12, val: 0.01, slowSKU: 11, slowRev: 9.22 },
             { main: "Modular", sub: "Aluminium / Acrylic / Profile shutters", brand: "Bonito PU", total: 3, dead: 0, pct: 0, age: 0, val: 0.00, slowSKU: 3, slowRev: 3.49 },
-            { main: "Modular", sub: "Membrane Shutters", brand: "Spacewood", total: 200, dead: 167, pct: 84, age: 3, val: 1.35, slowSKU: 20, slowRev: 12.64 },
+            { main: "Modular", sub: "Membrane Shutters", brand: "Spacewood", total: 200, dead: 167, pct: 84, age: 3, val: 1.35, slowSKU: 29, slowRev: 12.64 },
             { main: "Modular", sub: "Carpentry items", brand: "Bonito Carpentry", total: 83, dead: 48, pct: 58, age: 78, val: 0.54, slowSKU: 21, slowRev: 9.21 },
-            { main: "Modular", sub: "Edgebanding", brand: "Rehau", total: 971, dead: 510, pct: 52, age: 35, val: 0.37, slowSKU: 233, slowRev: 8.37 },
+            { main: "Modular", sub: "Edgebanding", brand: "Rehau", total: 973, dead: 510, pct: 52, age: 35, val: 0.37, slowSKU: 233, slowRev: 8.37 },
             { main: "Modular", sub: "Edgebanding", brand: "E3", total: 125, dead: 87, pct: 70, age: 31, val: 0.05, slowSKU: 28, slowRev: 1.06 },
             { main: "Modular", sub: "Edgebanding", brand: "Heritage", total: 12, dead: 9, pct: 75, age: 2, val: 0.01, slowSKU: 3, slowRev: 0.22 },
             { main: "Modular", sub: "Misc Modular (Membrane Finish, Bed)", brand: "Spacewood", total: 21, dead: 3, pct: 14, age: 37, val: 0.01, slowSKU: 12, slowRev: 4.41 },
@@ -320,17 +461,22 @@
             { main: "Neo Modular", sub: "Kitchen Accessories (all)", brand: "Ebco", total: 129, dead: 77, pct: 60, age: 25, val: 2.80, slowSKU: 20, slowRev: 7.98 },
             { main: "Neo Modular", sub: "Kitchen Accessories (all)", brand: "Hettich", total: 98, dead: 29, pct: 30, age: 47, val: 3.20, slowSKU: 26, slowRev: 10.53 },
             { main: "Neo Modular", sub: "Kitchen Accessories (all)", brand: "Indaux", total: 21, dead: 8, pct: 38, age: 7, val: 0.24, slowSKU: 9, slowRev: 2.00 },
-            { main: "Neo Modular", sub: "Kitchen Accessories (all)", brand: "Kesseboehmer", total: 18, dead: 7, pct: 39, age: 31, val: 1.61, slowSKU: 8, slowRev: 2.34 },
+            { main: "Neo Modular", sub: "Kitchen Accessories (all)", brand: "Kesseboehmer", total: 18, dead: 7, pct: 39, age: 31, val: 1.61, slowSKU: 8, slowRev: 7.34 },
             { main: "Neo Modular", sub: "Kitchen Accessories (all)", brand: "Hafele", total: 7, dead: 0, pct: 0, age: 0, val: 0.00, slowSKU: 3, slowRev: 5.87 },
             { main: "Neo Modular", sub: "Handles (incl. Profile, GK, Sujin)", brand: "SUJIN", total: 65, dead: 17, pct: 26, age: 34, val: 0.04, slowSKU: 17, slowRev: 1.95 },
             { main: "Neo Modular", sub: "Handles (incl. Profile, GK, Sujin)", brand: "Hafele", total: 57, dead: 52, pct: 91, age: 45, val: 1.67, slowSKU: 5, slowRev: 0.56 },
-            { main: "Neo Modular", sub: "Handles (incl. Profile, GK, Sujin)", brand: "Merino", total: 31, dead: 30, pct: 97, age: 49, val: 0.18, slowSKU: 0, slowRev: 0.00 },
-            { main: "Neo Modular", sub: "Handles (incl. Profile, GK, Sujin)", brand: "Ebco", total: 20, dead: 8, pct: 40, age: 54, val: 0.02, slowSKU: 2, slowRev: 0.04 },
+            { main: "Neo Modular", sub: "Handles (incl. Profile, GK, Sujin)", brand: "Merixo", total: 31, dead: 30, pct: 97, age: 49, val: 0.18, slowSKU: 0, slowRev: 0.00 },
+            { main: "Neo Modular", sub: "Handles (incl. Profile, GK, Sujin)", brand: "Ebco", total: 20, dead: 8, pct: 40, age: 59, val: 0.02, slowSKU: 2, slowRev: 0.04 },
             { main: "Neo Modular", sub: "Hardware", brand: "Hettich", total: 61, dead: 28, pct: 46, age: 29, val: 1.48, slowSKU: 13, slowRev: 1.97 },
             { main: "Neo Modular", sub: "Hardware", brand: "Ebco", total: 31, dead: 14, pct: 45, age: 42, val: 0.04, slowSKU: 2, slowRev: 0.15 },
             { main: "Neo Modular", sub: "Hardware", brand: "Hafele", total: 12, dead: 9, pct: 75, age: 45, val: 0.15, slowSKU: 1, slowRev: 0.01 },
-            { main: "Neo Modular", sub: "Hardware", brand: "Indaux", total: 10, dead: 0, pct: 0, age: 0, val: 0.00, slowSKU: 1, slowRev: 0.00 },
+            { main: "Neo Modular", sub: "Hardware", brand: "Indaux", total: 10, dead: 0, pct: 0, age: 0, val: 0.00, slowSKU: 0, slowRev: 0.00 },
             { main: "Neo Modular", sub: "Hardware", brand: "Bonito Mirror", total: 7, dead: 7, pct: 100, age: 35, val: 0.01, slowSKU: 0, slowRev: 0.00 },
+            { main: "Neo Modular", sub: "Glass & Mirror", brand: "Saint-Gobain", total: 100, dead: 80, pct: 80, age: 30, val: 0.04, slowSKU: 12, slowRev: 0.15 },
+            { main: "Neo Modular", sub: "Glass & Mirror", brand: "Imported Glass", total: 61, dead: 41, pct: 67, age: 25, val: 0.02, slowSKU: 5, slowRev: 0.10 },
+            { main: "Neo Modular", sub: "Metal Fabrication & Shelving", brand: "Bonito Metal Fab", total: 13, dead: 3, pct: 23, age: 40, val: 0.00, slowSKU: 2, slowRev: 0.01 },
+            { main: "Neo Modular", sub: "Lights & CNC", brand: "Bonito CNC", total: 13, dead: 4, pct: 31, age: 20, val: 0.00, slowSKU: 6, slowRev: 0.03 },
+            { main: "Neo Modular", sub: "Other Neo Modular (uncategorized)", brand: "Miscellaneous", total: 5, dead: 1, pct: 20, age: 15, val: 0.00, slowSKU: 1, slowRev: 0.00 },
 
             // STUDIO
             { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Invisible Bed", total: 144, dead: 132, pct: 92, age: 9, val: 155.21, slowSKU: 11, slowRev: 12.47 },
@@ -338,27 +484,27 @@
             { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Home By Shekhavati", total: 105, dead: 104, pct: 99, age: 2, val: 27.87, slowSKU: 1, slowRev: 0.33 },
             { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Bent Chair", total: 76, dead: 72, pct: 95, age: 34, val: 74.14, slowSKU: 4, slowRev: 3.81 },
             { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Bespoke", total: 71, dead: 69, pct: 97, age: 39, val: 32.90, slowSKU: 2, slowRev: 0.75 },
-            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Induast", total: 70, dead: 47, pct: 67, age: 14, val: 18.51, slowSKU: 21, slowRev: 10.52 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Induscraft", total: 70, dead: 47, pct: 67, age: 14, val: 18.51, slowSKU: 21, slowRev: 10.52 },
             { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Aadeshwar", total: 67, dead: 37, pct: 55, age: 16, val: 17.46, slowSKU: 28, slowRev: 16.57 },
-            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Dunster", total: 58, dead: 43, pct: 74, age: 41, val: 17.15, slowSKU: 12, slowRev: 4.13 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Duraster", total: 58, dead: 46, pct: 79, age: 41, val: 17.35, slowSKU: 12, slowRev: 4.33 },
             { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Claymint", total: 45, dead: 37, pct: 82, age: 3, val: 20.47, slowSKU: 8, slowRev: 3.04 },
             { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Outer Space Studio", total: 36, dead: 32, pct: 89, age: 32, val: 14.41, slowSKU: 4, slowRev: 1.71 },
             { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Werfo", total: 26, dead: 26, pct: 100, age: 45, val: 7.31, slowSKU: 0, slowRev: 0.00 },
             { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "The Mandir Store", total: 21, dead: 18, pct: 86, age: 10, val: 7.13, slowSKU: 3, slowRev: 0.71 },
-            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Bonito Boutique", total: 13, dead: 1, pct: 7, age: 45, val: 0.01, slowSKU: 11, slowRev: 7.14 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Bonito Boutique", total: 15, dead: 1, pct: 7, age: 45, val: 0.01, slowSKU: 11, slowRev: 7.14 },
             { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Muun Home", total: 8, dead: 8, pct: 100, age: 1, val: 3.29, slowSKU: 0, slowRev: 0.00 },
             { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "HomeTown", total: 7, dead: 4, pct: 57, age: 32, val: 1.00, slowSKU: 3, slowRev: 0.88 },
-            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Solsu", total: 6, dead: 3, pct: 50, age: 14, val: 1.45, slowSKU: 3, slowRev: 2.54 },
-            { main: "Studio", sub: "Wall Arts", brand: "CHHATRA CREATIONS", total: 1471, dead: 1462, pct: 99, age: 13, val: 241.96, slowSKU: 8, slowRev: 2.07 },
+            { main: "Studio", sub: "Loose Furniture (Beds, Sofas, Tables, Chairs)", brand: "Soisu", total: 6, dead: 3, pct: 50, age: 14, val: 1.45, slowSKU: 3, slowRev: 2.54 },
+            { main: "Studio", sub: "Wall Arts", brand: "CRAFTICO CREATIONS", total: 1470, dead: 1462, pct: 99, age: 13, val: 241.96, slowSKU: 8, slowRev: 2.07 },
             { main: "Studio", sub: "Appliances", brand: "Futura", total: 123, dead: 104, pct: 85, age: 45, val: 14.75, slowSKU: 19, slowRev: 2.53 },
             { main: "Studio", sub: "Appliances", brand: "Kaff", total: 90, dead: 48, pct: 53, age: 30, val: 14.43, slowSKU: 39, slowRev: 20.26 },
             { main: "Studio", sub: "Appliances", brand: "Franke", total: 69, dead: 68, pct: 99, age: 50, val: 10.65, slowSKU: 1, slowRev: 0.22 },
-            { main: "Studio", sub: "Appliances", brand: "Hafele", total: 47, dead: 36, pct: 77, age: 22, val: 18.36, slowSKU: 11, slowRev: 7.10 },
+            { main: "Studio", sub: "Appliances", brand: "Hafele", total: 47, dead: 34, pct: 72, age: 22, val: 18.36, slowSKU: 13, slowRev: 7.10 },
             { main: "Studio", sub: "Appliances", brand: "Faber", total: 19, dead: 11, pct: 58, age: 14, val: 1.90, slowSKU: 7, slowRev: 2.27 },
-            { main: "Studio", sub: "Appliances", brand: "NGC", total: 18, dead: 18, pct: 100, age: 25, val: 5.11, slowSKU: 0, slowRev: 0.00 },
-            { main: "Studio", sub: "Wallpaper", brand: "Lite n Colors", total: 590, dead: 406, pct: 69, age: 36, val: 3.42, slowSKU: 157, slowRev: 43.98 },
+            { main: "Studio", sub: "Appliances", brand: "NCC", total: 18, dead: 18, pct: 100, age: 25, val: 5.11, slowSKU: 0, slowRev: 0.00 },
+            { main: "Studio", sub: "Wallpaper", brand: "Life n Colors", total: 590, dead: 406, pct: 69, age: 36, val: 3.42, slowSKU: 157, slowRev: 43.98 },
             { main: "Studio", sub: "Wallpaper", brand: "Excel", total: 484, dead: 439, pct: 91, age: 5, val: 33.36, slowSKU: 45, slowRev: 6.71 },
-            { main: "Studio", sub: "Wallpaper", brand: "Marshalls", total: 132, dead: 119, pct: 90, age: 47, val: 9.11, slowSKU: 13, slowRev: 28.21 },
+            { main: "Studio", sub: "Wallpaper", brand: "Marshalls", total: 332, dead: 164, pct: 49, age: 47, val: 9.31, slowSKU: 131, slowRev: 28.21 },
             { main: "Studio", sub: "Quartz / Granite", brand: "AGL", total: 86, dead: 59, pct: 69, age: 36, val: 14.88, slowSKU: 26, slowRev: 29.86 },
             { main: "Studio", sub: "Quartz / Granite", brand: "Kalinga Stone", total: 40, dead: 30, pct: 75, age: 51, val: 8.97, slowSKU: 10, slowRev: 14.18 },
             { main: "Studio", sub: "Quartz / Granite", brand: "Bonito Granite", total: 24, dead: 5, pct: 21, age: 48, val: 0.01, slowSKU: 14, slowRev: 7.95 },
@@ -388,16 +534,16 @@
         ];
 
         const actionPlanList = [
-            { id: 1, target: "Studio • Loose Furniture", focus: "Invisible Bed (132 dead, avg 21m old), Bent Chair (72 dead, 39m), Bespoke (69 dead, 35m), Home By Shekhavati (104/105 dead, 30m), Werfo (26/26 dead, 32m)", blueprint: "Vendor-by-vendor based on age: (a) Werfo & Home By Shekhavati - 100%/99% dead AND 30+ months - propose vendor consignment return or hard delist; (b) Bent Chair & Bespoke - 35-39m old, still in catalog, designer spotlight + final 60-day window before delist; (c) Invisible Bed - 21m old, higher value, push promotion first.", owner: "iLab + Sourcing", timeline: "", priority: "HIGH" },
-            { id: 2, target: "Studio • Wall Arts", focus: "Bonito (single brand, all 1,470 SKUs)", blueprint: "1,462 of 1,470 dead. Wall Arts as a Sourcing has been Bonito-built. Most over 18 months old with zero PKO usage. Action: identify ~100 working SKUs, archive the rest. Re-onboarding via designer requests only.", owner: "iLab + CDO call", timeline: "", priority: "HIGH" },
-            { id: 3, target: "Studio • Appliances", focus: "Hafele, Faber, Kaff and others (mixed vendor catalog)", blueprint: "283 dead of 366 (77%), avg 18 months old. Vendor pricing review. Push Hob+Chimney+Sink combo. Use combo to test demand before delisting individual SKUs.", owner: "Sourcing team", timeline: "", priority: "HIGH" },
-            { id: 4, target: "Studio • Wallpaper, Lights, Quartz/Granite", focus: "Multi-vendor across each sub-cat (see Page 2 for brand split)", blueprint: "1,604 dead SKUs combined, ₹129L value. Most over 24 months old. Common pattern: catalog bloat with long-tail brands. Trim each to top 30 by past PKO usage. Designer training on remaining brands.", owner: "iLab + Sales", timeline: "", priority: "MEDIUM" },
-            { id: 5, text: "" , target: "Neo Modular • Wardrobe Accessories", focus: "Ebco (top vendor), Hettich, Kesseboehmer", blueprint: "199 of 246 dead (81%), avg 19 months old. Structured vendor conversation with top 3 vendors: (a) which SKUs never project-fitted; (b) MOQ flexibility; (c) consolidation candidates; (d) pricing review.", owner: "Sourcing team", timeline: "", priority: "HIGH" },
-            { id: 6, target: "Neo Modular • Aluminium Shutters & Partitions", focus: "Aristo, Saint-Gobain, Imported Glass", blueprint: "189 dead of 323 (59%). Aristo shutters and Saint-Gobain glass have catalog-vs-usage gap. Push high-margin profile shutters in combo with Modular kitchens. Delist slow-moving individual SKUs.", owner: "Sourcing + Sales", timeline: "", priority: "MEDIUM" },
-            { id: 7, target: "Neo Modular • Kitchen Accessories & Handles", focus: "Ebco, Hettich, Kesseboehmer (accessories); Sujin, GK, Profile Handles", blueprint: "228 dead across both sub-cats. Designer awareness on premium handles + accessory upselling. Reduce active SKU count from 449 to curated ~200 across 3 vendors.", owner: "iLab + Sales", timeline: "", priority: "MEDIUM" },
-            { id: 8, target: "Service • Paints", focus: "Asian Paints + others", blueprint: "367 of 418 dead (88%). Customer-choice catalog mismatch. Vendor conversation: which shade families are actually being requested. Reduce catalog from 418 to ~50 most-requested.", owner: "Sourcing team", timeline: "", priority: "MEDIUM" },
-            { id: 9, target: "Service • Beading", focus: "MDF, Solid Wooden, Charcoal", blueprint: "60 of 179 dead. Wooden Beading slow but used. Designer training on Beading specs. Confirm Bonito Legs tagging.", owner: "Sourcing + iLab", timeline: "", priority: "MEDIUM" },
-            { id: 10, target: "Nonfolder (vendor consignment) split", focus: "All Laminates first, then expand", blueprint: "Need to review this", owner: "Sourcing + ilab", timeline: "", priority: "HIGH" }
+            { id: 1, target: "Studio · Loose Furniture", focus: "Invisible Bed (132 dead, avg 9m), Bent Chair (72 dead, 34m), Bespoke (69 dead, 39m), Home By Shekhavati (104/105 dead, 2m), Werfo (26/26 dead, 45m)", blueprint: "Vendor-by-vendor based on age: (a) Werfo & Bent Chair — 34–45m old, 95–100% dead — propose vendor consignment return or hard delist; (b) Bespoke — 39m old, designer spotlight + 60-day final window before delist; (c) Home By Shekhavati — very recent (2m), monitor before action; (d) Invisible Bed — 9m old, higher value — push promotion first.", owner: "iLab + Sourcing", timeline: "", priority: "HIGH" },
+            { id: 2, target: "Studio · Wall Arts", focus: "CRAFTICO CREATIONS (single brand, all 1,470 SKUs)", blueprint: "1,462 of 1,470 SKUs dead (99%). Wall Arts sourcing is Bonito-built. Most over 12 months old with zero PKO usage. Action: identify ~100 working SKUs, archive the rest. Re-onboarding via designer requests only.", owner: "iLab + Leadership review", timeline: "", priority: "HIGH" },
+            { id: 3, target: "Studio · Appliances", focus: "Hafele, Faber, Kaff, NCC and others (mixed vendor catalog)", blueprint: "283 dead of 366 (77%), avg 18 months old. Vendor pricing review. Push Hob+Chimney+Sink combo. Use combo to test demand before delisting individual SKUs.", owner: "Sourcing team", timeline: "", priority: "HIGH" },
+            { id: 4, target: "Studio · Wallpaper, Lights, Quartz/Granite", focus: "Life n Colors, Excel, Marshalls (Wallpaper); Emporio, Pasolite, Oorja, Wipro, Philips (Lights); AGL, Kalinga Stone, Caesar Stones (Quartz)", blueprint: "1,604 dead SKUs combined, ₹129L value. Most over 24 months old. Common pattern: catalog bloat with long-tail brands. Trim each to top 30 by past PKO usage. Designer training on remaining active brands.", owner: "iLab + Sales", timeline: "", priority: "MEDIUM" },
+            { id: 5, target: "Neo Modular · Wardrobe Accessories", focus: "Kesseboehmer (151 dead, 23m), Ebco (39 dead, 16m), Hettich (9 dead, 28m)", blueprint: "199 of 246 dead (81%), avg 19 months old. Structured vendor conversation with top 3 vendors: (a) which SKUs never project-fitted; (b) MOQ flexibility; (c) consolidation candidates; (d) pricing review.", owner: "Sourcing team", timeline: "", priority: "HIGH" },
+            { id: 6, target: "Neo Modular · Aluminium Shutters & Partitions", focus: "Aristo (113 dead, 14m), Saint-Gobain (65 dead, 46m)", blueprint: "189 dead of 323 (59%). Aristo shutters and Saint-Gobain glass have catalog-vs-usage gap. Push high-margin profile shutters in combo with Modular kitchens. Delist slow-moving variants.", owner: "Sourcing + Sales", timeline: "", priority: "MEDIUM" },
+            { id: 7, target: "Neo Modular · Kitchen Accessories & Handles", focus: "Ebco, Hettich, Kesseboehmer (accessories); SUJIN, Hafele, Merixo (handles)", blueprint: "228 dead across both sub-cats. Designer awareness on premium handles + accessory upselling. Reduce active SKU count to curated ~200 across 3 vendors.", owner: "iLab + Sales", timeline: "", priority: "MEDIUM" },
+            { id: 8, target: "Service · Paints", focus: "Asian Paints (349 dead of 400), Berger (18/18 dead)", blueprint: "367 of 418 dead (88%). Customer-choice catalog mismatch. Vendor conversation on which shade families are actually being requested. Reduce catalog from 418 to ~50 most-requested shades.", owner: "Sourcing team", timeline: "", priority: "MEDIUM" },
+            { id: 9, target: "Service · Beading", focus: "Bonito Solid Wooden Beading (43 dead), Bonito MDF Beading (17 dead)", blueprint: "60 of 153 dead. Wooden Beading slow but used — revenue of ₹17.21L from slow movers. Designer training on Beading specs and use-cases.", owner: "Sourcing + iLab", timeline: "", priority: "MEDIUM" },
+            { id: 10, target: "Nonfolder (vendor consignment) split", focus: "All Laminates first, then expand to other categories", blueprint: "Cannot split dead stock by vendor-risk vs Bonito-risk yet. Vendor-consigned items can be returned/swapped; Bonito-stocked are write-off risk. Onboard Nonfolder data (laminates first) and re-run dead-stock split by ownership.", owner: "Category team", timeline: "1 week after data", priority: "HIGH" }
         ];
 
         // Cascade Dynamic List generation for Sub-sourcing elements
@@ -418,15 +564,25 @@
             });
         }
 
+        // KPI glossary toggle
+        function toggleKpiGloss(btn) {
+            const card = btn.closest('.flex.flex-col');
+            const gloss = card.querySelector('.kpi-gloss');
+            if (gloss) gloss.classList.toggle('open');
+        }
+
         // Table Render engine
         function renderAnalysisTable(filteredData) {
             const ageBody = document.getElementById('age-table-body');
             const ageFoot = document.getElementById('age-table-foot');
+            const mobileCards = document.getElementById('age-mobile-cards');
             ageBody.innerHTML = '';
             ageFoot.innerHTML = '';
+            mobileCards.innerHTML = '';
             
             if (filteredData.length === 0) {
                 ageBody.innerHTML = `<tr><td colspan="10" class="p-8 text-center text-xs text-slate-400 font-medium bg-slate-50">No rows match the selected filters.</td></tr>`;
+                mobileCards.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No rows match the selected filters.</div>`;
                 return;
             }
 
@@ -446,10 +602,12 @@
                 ageWeightedSum += (row.age * row.dead);
 
                 let ageBadgeStyle = "text-slate-600 font-medium";
-                if (row.age >= 24) ageBadgeStyle = "text-rose-600 font-bold bg-rose-50 px-1.5 py-0.5 rounded";
-                else if (row.age >= 12) ageBadgeStyle = "text-amber-700 font-semibold bg-amber-50 px-1.5 py-0.5 rounded";
-                else if (row.age > 0) ageBadgeStyle = "text-emerald-700 font-medium bg-emerald-50 px-1.5 py-0.5 rounded";
+                let ageColor = "#475569";
+                if (row.age >= 24) { ageBadgeStyle = "text-rose-600 font-bold bg-rose-50 px-1.5 py-0.5 rounded"; ageColor = "#e11d48"; }
+                else if (row.age >= 12) { ageBadgeStyle = "text-amber-700 font-semibold bg-amber-50 px-1.5 py-0.5 rounded"; ageColor = "#b45309"; }
+                else if (row.age > 0) { ageBadgeStyle = "text-emerald-700 font-medium bg-emerald-50 px-1.5 py-0.5 rounded"; ageColor = "#047857"; }
 
+                // Desktop table row
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-50/70 border-b border-slate-100 font-medium text-slate-700";
                 tr.innerHTML = `
@@ -465,6 +623,43 @@
                     <td class="p-3 text-right text-emerald-600 font-semibold">₹${row.slowRev.toFixed(2)}L</td>
                 `;
                 ageBody.appendChild(tr);
+
+                // Mobile card
+                const ageBadgeMobile = row.age === 0 ? '<span class="text-slate-400">—</span>'
+                    : row.age >= 24 ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 font-bold text-xs">${row.age}m</span>`
+                    : row.age >= 12 ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold text-xs">${row.age}m</span>`
+                    : `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium text-xs">${row.age}m</span>`;
+
+                const card = document.createElement('div');
+                card.className = "bg-white border border-slate-200 rounded-xl p-3 shadow-sm";
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div>
+                            <div class="text-[10px] text-slate-400 font-medium uppercase tracking-wide">${row.main}</div>
+                            <div class="text-sm font-bold text-slate-900 leading-tight">${row.brand}</div>
+                            <div class="text-xs text-slate-500 mt-0.5 leading-tight">${row.sub}</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            ${ageBadgeMobile}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 mt-2 pt-2 border-t border-slate-100">
+                        <div class="text-center">
+                            <div class="text-[10px] text-slate-400 uppercase tracking-wide">Dead</div>
+                            <div class="text-sm font-bold ${row.pct >= 70 ? 'text-rose-600' : 'text-slate-800'}">${row.dead.toLocaleString()}</div>
+                            <div class="text-[10px] text-slate-400">${row.pct}%</div>
+                        </div>
+                        <div class="text-center border-l border-slate-100">
+                            <div class="text-[10px] text-slate-400 uppercase tracking-wide">Dead Val</div>
+                            <div class="text-sm font-bold text-slate-800">₹${row.val.toFixed(1)}L</div>
+                        </div>
+                        <div class="text-center border-l border-slate-100">
+                            <div class="text-[10px] text-slate-400 uppercase tracking-wide">Slow Rev</div>
+                            <div class="text-sm font-bold text-emerald-600">₹${row.slowRev.toFixed(1)}L</div>
+                        </div>
+                    </div>
+                `;
+                mobileCards.appendChild(card);
             });
 
             const dynamicDeadPct = totalSKUs > 0 ? ((deadSKUs / totalSKUs) * 100).toFixed(0) : "0";
@@ -484,6 +679,29 @@
                 <td class="p-3 text-right text-emerald-400">₹${totalSlowRevenue.toFixed(2)}L</td>
             `;
             ageFoot.appendChild(tfootRow);
+
+            // Mobile totals footer card
+            const totalCard = document.createElement('div');
+            totalCard.className = "bg-slate-900 text-white rounded-xl p-3 mt-1";
+            totalCard.innerHTML = `
+                <div class="text-[10px] text-slate-400 uppercase tracking-wide mb-1">Filtered Total</div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="text-center">
+                        <div class="text-[10px] text-slate-400">Dead SKUs</div>
+                        <div class="text-sm font-bold text-rose-300">${deadSKUs.toLocaleString()}</div>
+                        <div class="text-[10px] text-rose-400">${dynamicDeadPct}%</div>
+                    </div>
+                    <div class="text-center border-l border-slate-700">
+                        <div class="text-[10px] text-slate-400">Dead Value</div>
+                        <div class="text-sm font-bold text-white">₹${totalDeadValue.toFixed(1)}L</div>
+                    </div>
+                    <div class="text-center border-l border-slate-700">
+                        <div class="text-[10px] text-slate-400">Slow Rev</div>
+                        <div class="text-sm font-bold text-emerald-400">₹${totalSlowRevenue.toFixed(1)}L</div>
+                    </div>
+                </div>
+            `;
+            mobileCards.appendChild(totalCard);
         }
 
         // FIXED: Strict Intersection Filtering Method
@@ -522,12 +740,19 @@
             populateSubSourcingDropdown();
             renderAnalysisTable(lifecycleAgeData);
 
-            // Populate Action Cards Layout
+            // Populate Action Desktop Table + Mobile Cards
             const actionBody = document.getElementById('action-table-body');
+            const actionMobileCards = document.getElementById('action-mobile-cards');
             actionBody.innerHTML = '';
+            actionMobileCards.innerHTML = '';
 
             actionPlanList.forEach(item => {
                 const badgeColor = item.priority === "HIGH" ? "bg-rose-50 text-rose-700 border border-rose-100 font-extrabold" : "bg-amber-50 text-amber-700 border border-amber-100 font-bold";
+                const badgeMobile = item.priority === "HIGH"
+                    ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-100">HIGH</span>`
+                    : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-100">MEDIUM</span>`;
+
+                // Desktop row
                 const row = document.createElement('tr');
                 row.className = "hover:bg-slate-50/50 align-top";
                 row.innerHTML = `
@@ -540,6 +765,26 @@
                     <td class="p-3 text-center"><span class="inline-block px-3 py-1 rounded text-[11px] tracking-wider ${badgeColor}">${item.priority}</span></td>
                 `;
                 actionBody.appendChild(row);
+
+                // Mobile card
+                const mCard = document.createElement('div');
+                mCard.className = "bg-white border border-slate-200 rounded-xl p-4 shadow-sm";
+                mCard.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-md bg-slate-100 text-slate-500 font-bold text-xs flex items-center justify-center shrink-0">${item.id}</span>
+                            <div class="text-sm font-bold text-slate-900 leading-tight">${item.target}</div>
+                        </div>
+                        ${badgeMobile}
+                    </div>
+                    <div class="text-xs text-slate-500 font-medium mb-2">${item.focus}</div>
+                    <div class="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-100 leading-relaxed">${item.blueprint}</div>
+                    <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100">
+                        <span class="text-[11px] text-slate-500 font-semibold">${item.owner}</span>
+                        ${item.timeline ? `<span class="text-[11px] text-slate-400">${item.timeline}</span>` : ''}
+                    </div>
+                `;
+                actionMobileCards.appendChild(mCard);
             });
         }
 
